@@ -134,4 +134,33 @@ public class ProdutoTest {
 
         assertEquals(5, produto.getQuantidadeEmEstoque());
     }
+
+    @Test
+    void deveRejeitarPrecoNegativo() {
+        IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> new Produto(
+                "PROD-001",
+                "Notebook",
+                "Notebook para teste",
+                new BigDecimal("-100.00"),
+                5
+            )
+        );
+
+        assertEquals("Preço deve ser maior que zero.", erro.getMessage());
+    }
+
+    @Test
+    void deveAceitarPrecoValido() {
+        Produto produto = new Produto(
+            "PROD-001",
+            "Notebook",
+            "Notebook para teste",
+            new BigDecimal("100.00"),
+            5
+        );
+
+        assertEquals(0, new BigDecimal("100.00").compareTo(produto.getPreco()));
+    }
 }
