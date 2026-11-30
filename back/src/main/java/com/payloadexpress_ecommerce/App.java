@@ -90,7 +90,7 @@ public class App {
         produtos.put(produto.getCodigo(), produto);
     }
 
-    private static Cliente buscarCliente(Map<String, Cliente> clientes, String documento) throws ClienteNaoEncontradoException {
+    static Cliente buscarCliente(Map<String, Cliente> clientes, String documento) throws ClienteNaoEncontradoException {
         Cliente cliente = clientes.get(documento);
 
         if (cliente == null) throw new ClienteNaoEncontradoException(documento);
