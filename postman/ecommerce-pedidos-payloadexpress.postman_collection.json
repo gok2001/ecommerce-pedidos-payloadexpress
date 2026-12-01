@@ -1,0 +1,47 @@
+{
+  "info": {
+    "name": "E-commerce Pedidos Payload Express",
+    "description": "Fluxos da API REST do projeto. Execute em sequência usando o ambiente local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "cpf", "value": "12345678901" },
+    { "key": "codigoProduto", "value": "TEC-001" },
+    { "key": "pedidoPago", "value": "PED-001" },
+    { "key": "pedidoPendente", "value": "PED-002" }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        { "name": "Criar cliente", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Ana Silva\",\"documento\":\"{{cpf}}\",\"email\":\"ana@example.com\",\"telefone\":\"16999999999\",\"endereco\":\"Rua A, 10\"}" }, "url": "{{baseUrl}}/api/v1/clientes" } },
+        { "name": "Listar clientes", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/clientes?page=0&size=20" } },
+        { "name": "Buscar cliente", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/clientes/{{cpf}}" } },
+        { "name": "Atualizar cliente", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Ana Silva Atualizada\",\"documento\":\"{{cpf}}\",\"email\":\"ana@example.com\",\"telefone\":\"16999999999\",\"endereco\":\"Rua A, 11\"}" }, "url": "{{baseUrl}}/api/v1/clientes/{{cpf}}" } }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        { "name": "Criar produto", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"codigo\":\"{{codigoProduto}}\",\"nome\":\"Teclado\",\"descricao\":\"Mecânico\",\"preco\":120.00,\"quantidadeEmEstoque\":10}" }, "url": "{{baseUrl}}/api/v1/produtos" } },
+        { "name": "Listar produtos", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos?page=0&size=20" } },
+        { "name": "Buscar produto", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/produtos/{{codigoProduto}}" } },
+        { "name": "Atualizar produto", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"codigo\":\"{{codigoProduto}}\",\"nome\":\"Teclado atualizado\",\"descricao\":\"Mecânico\",\"preco\":125.00,\"quantidadeEmEstoque\":10}" }, "url": "{{baseUrl}}/api/v1/produtos/{{codigoProduto}}" } }
+      ]
+    },
+    {
+      "name": "Pedidos e pagamento",
+      "item": [
+        { "name": "Criar pedido pendente para pagar", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"numero\":\"{{pedidoPago}}\",\"documentoCliente\":\"{{cpf}}\",\"data\":\"2026-11-30\",\"itens\":[{\"codigoProduto\":\"{{codigoProduto}}\",\"quantidade\":2}]}" }, "url": "{{baseUrl}}/api/v1/pedidos" } },
+        { "name": "Pagar pedido (simulado aprovado)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"tipo\":\"PIX\",\"aprovado\":true}" }, "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoPago}}/pagamento" } },
+        { "name": "Buscar pedido pago", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoPago}}" } },
+        { "name": "Criar pedido para exclusão", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"numero\":\"{{pedidoPendente}}\",\"documentoCliente\":\"{{cpf}}\",\"data\":\"2026-11-30\",\"itens\":[{\"codigoProduto\":\"{{codigoProduto}}\",\"quantidade\":1}]}" }, "url": "{{baseUrl}}/api/v1/pedidos" } },
+        { "name": "Listar pedidos", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/pedidos?page=0&size=20" } },
+        { "name": "Excluir pedido pendente (204)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/pedidos/{{pedidoPendente}}" } },
+        { "name": "Excluir cliente (soft delete, 204)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/clientes/{{cpf}}" } },
+        { "name": "Excluir produto (soft delete, 204)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/produtos/{{codigoProduto}}" } }
+      ]
+    }
+  ]
+}

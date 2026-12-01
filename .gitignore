@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Dependencies and build output
 **/node_modules/
 **/dist/
@@ -24,3 +25,13 @@ Thumbs.db
 *.db
 *.swp
 *.swo
+=======
+target/
+**/target/
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+>>>>>>> 3c84142026b8b0d2f8b6ad958de99c4297fbf143

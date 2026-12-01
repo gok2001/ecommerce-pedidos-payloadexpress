@@ -55,12 +55,12 @@ export function StoreHeader() {
   return (
     <SidebarFrame title="ÁREA DO CLIENTE" footer={
       <>
-        {user && <div className="px-user-chip"><span className="px-avatar">{(user.name || user.nome || 'C').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user.name || user.nome || 'Cliente'}</b><small>Minha conta</small></span></div>}
+        {user?.role === 'ADMIN' && <Link to="/admin" className="px-sidebar-link"><LayoutDashboard size={19}/><span>Painel administrativo</span></Link>}
+        {user && <div className="px-user-chip"><span className="px-avatar">{(user.name || user.nome || 'C').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user.name || user.nome || 'Cliente'}</b><small>{user.role === 'ADMIN' ? 'Administrador' : 'Minha conta'}</small></span></div>}
         {user ? <button className="px-sidebar-link px-logout" onClick={logout}><LogOut size={19}/><span>Sair</span></button> : <Link className="px-sidebar-link" to="/login"><UserRound size={19}/><span>Entrar</span></Link>}
       </>
     }>
       <SidebarLink to="/loja" end icon={Store}>Início</SidebarLink>
-      <SidebarLink to="/loja#catalogo" icon={Package} plain>Produtos</SidebarLink>
       <SidebarLink to="/carrinho" icon={ShoppingCart} badge={count}>Carrinho</SidebarLink>
       {user && <SidebarLink to="/meus-pedidos" icon={ClipboardList}>Meus pedidos</SidebarLink>}
       {user && <SidebarLink to="/minha-conta" icon={UserRound}>Minha conta</SidebarLink>}

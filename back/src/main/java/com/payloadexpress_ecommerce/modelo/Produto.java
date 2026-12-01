@@ -2,17 +2,34 @@ package com.payloadexpress_ecommerce.modelo;
 
 import java.math.BigDecimal;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import com.payloadexpress_ecommerce.excecao.EstoqueInsuficienteException;
 
+@Entity
+@Table(name = "produtos")
 public class Produto {
 
-    private final String codigo;
+    @Id
+    @Column(length = 40, nullable = false)
+    private String codigo;
+    @Column(nullable = false, length = 120)
     private String nome;
+    @Column(nullable = false, length = 1000)
     private String descricao;
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal preco;
+    @Column(name = "quantidade_estoque", nullable = false)
     private int quantidadeEmEstoque;
+    @Column(nullable = false)
     private boolean ativo;
 
+    protected Produto() {
+        this.codigo = null;
+    }
     public Produto(String codigo, String nome, String descricao, BigDecimal preco, int quantidadeEmEstoque) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("Código do produto é obrigatório.");

@@ -7,7 +7,7 @@
       "descricao": "Notebook para produtividade, estudos e trabalho com excelente desempenho.",
       "categoria": "Informática",
       "preco": 4299.9,
-      "quantidadeEmEstoque": 8,
+      "quantidadeEmEstoque": 7,
       "imagem": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=900",
       "ativo": true
     },
@@ -29,7 +29,7 @@
       "descricao": "Mouse sem fio ergonômico para trabalho e uso diário.",
       "categoria": "Acessórios",
       "preco": 129.9,
-      "quantidadeEmEstoque": 25,
+      "quantidadeEmEstoque": 24,
       "imagem": "https://images.unsplash.com/photo-1527814050087-3793815479db?w=900",
       "ativo": true
     },
@@ -51,7 +51,7 @@
       "descricao": "Teclado mecânico com iluminação RGB e resposta precisa.",
       "categoria": "Acessórios",
       "preco": 279.9,
-      "quantidadeEmEstoque": 12,
+      "quantidadeEmEstoque": 11,
       "imagem": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900",
       "ativo": true
     },
@@ -62,7 +62,7 @@
       "descricao": "Webcam Full HD para reuniões, aulas e transmissões.",
       "categoria": "Periféricos",
       "preco": 219.9,
-      "quantidadeEmEstoque": 18,
+      "quantidadeEmEstoque": 17,
       "imagem": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSVV11sVwbXfLJ_Y52-nLo-mLo4Pqu3sVVpxt1_MFeJ2sMq_x-3uW5k1EGhXQLlynOrrm0JYcfY4CQLFCfq9y3DlIbCnNtP3bNf2MQ7jPLVWCA7JrKsOl0X",
       "ativo": true
     }
@@ -106,6 +106,56 @@
       "endereco": "12332321313",
       "dataCriacao": "2026-12-01T00:34:39.072Z",
       "id": "m6BA3GpiJrE"
+    },
+    {
+      "clienteEmail": "admin@payloadexpress.com",
+      "clienteNome": "Administrador",
+      "itens": [
+        {
+          "produtoId": "prod-001",
+          "nome": "Notebook Ultra 15",
+          "quantidade": 1,
+          "precoUnitario": 4299.9
+        },
+        {
+          "produtoId": "prod-005",
+          "nome": "Teclado Mecânico RGB",
+          "quantidade": 1,
+          "precoUnitario": 279.9
+        }
+      ],
+      "subtotal": 4579.799999999999,
+      "total": 4579.799999999999,
+      "formaPagamento": "CARTAO",
+      "status": "PAGO",
+      "endereco": "rfqfq",
+      "dataCriacao": "2026-12-01T01:29:34.978Z",
+      "id": "0HEmr2Ubdvk"
+    },
+    {
+      "clienteEmail": "admin@payloadexpress.com",
+      "clienteNome": "Administrador",
+      "itens": [
+        {
+          "produtoId": "prod-003",
+          "nome": "Mouse sem fio Precision",
+          "quantidade": 1,
+          "precoUnitario": 129.9
+        },
+        {
+          "produtoId": "prod-006",
+          "nome": "Webcam Full HD",
+          "quantidade": 1,
+          "precoUnitario": 219.9
+        }
+      ],
+      "subtotal": 349.8,
+      "total": 349.8,
+      "formaPagamento": "BOLETO",
+      "status": "PENDENTE",
+      "endereco": "5555",
+      "dataCriacao": "2026-12-01T01:29:55.098Z",
+      "id": "aQ4LgK8LRC0"
     }
   ],
   "pagamentos": [
@@ -116,6 +166,22 @@
       "status": "APROVADO",
       "data": "2026-12-01T00:34:39.539Z",
       "id": "B7S07fuUD5U"
+    },
+    {
+      "pedidoId": "0HEmr2Ubdvk",
+      "metodo": "CARTAO",
+      "valor": 4579.799999999999,
+      "status": "APROVADO",
+      "data": "2026-12-01T01:29:35.009Z",
+      "id": "N3Eul0Lx5N4"
+    },
+    {
+      "pedidoId": "aQ4LgK8LRC0",
+      "metodo": "BOLETO",
+      "valor": 349.8,
+      "status": "PENDENTE",
+      "data": "2026-12-01T01:29:55.122Z",
+      "id": "8dZfEYngFZs"
     }
   ],
   "categorias": [

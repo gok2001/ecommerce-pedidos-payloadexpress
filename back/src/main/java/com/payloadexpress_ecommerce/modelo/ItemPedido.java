@@ -2,11 +2,36 @@ package com.payloadexpress_ecommerce.modelo;
 
 import java.math.BigDecimal;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "itens_pedido")
 public class ItemPedido {
 
-    private final Produto produto;
-    private final int quantidade;
-    private final BigDecimal precoPraticado;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "produto_codigo", nullable = false)
+    private Produto produto;
+    @Column(nullable = false)
+    private int quantidade;
+    @Column(name = "preco_praticado", nullable = false, precision = 12, scale = 2)
+    private BigDecimal precoPraticado;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pedido_numero", nullable = false)
+    private Pedido pedido;
+
+    protected ItemPedido() {
+    }
 
     public ItemPedido(Produto produto, int quantidade, BigDecimal precoPraticado){
         if (produto == null) {
@@ -36,6 +61,10 @@ public class ItemPedido {
 
     public BigDecimal getPrecoPraticado() {
         return precoPraticado;
+    }
+
+    public void setPedido(Pedido pedido) {
+        this.pedido = pedido;
     }
 
     public BigDecimal calcularSubtotal(){
