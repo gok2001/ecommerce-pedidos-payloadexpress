@@ -1,43 +1,77 @@
-# Payload Express — Front-end
+# Payload Express — Front-End
 
-Interface React + Vite para gestão de e-commerce. Esta pasta pode substituir o conteúdo atual de `front/`; o backend Java e `mock-api/` permanecem fora dela.
+Aplicação React + Vite com duas experiências: loja virtual para clientes e painel administrativo. A persistência atual utiliza JSON Server. A camada de serviços está isolada para facilitar a futura integração com Spring Boot.
 
-## Stack
-- React + Vite
-- React Router DOM (SPA)
-- Lucide React
-- Recharts
-- CSS próprio com identidade preta e amarela e cards vitrificados
+## Requisitos
+- Node.js 20 ou superior
+- NPM
 
-## Instalação
-No terminal, dentro desta pasta:
+## Executar
+Abra dois terminais na raiz do repositório.
 
+Terminal 1 — API simulada:
 ```bash
+cd mock-api
 npm install
+npm start
+```
+A API ficará disponível em `http://localhost:3000`.
+
+Terminal 2 — Front-End:
+```bash
+cd front
+npm install
+cp .env.example .env
 npm run dev
 ```
+No Windows CMD, copie `.env.example` para `.env` manualmente.
 
-O Vite inicia normalmente em `http://localhost:5173`.
+## Contas de demonstração
+- Administrador: `admin@payloadexpress.com` / `admin123`
+- Cliente: `cliente@payloadexpress.com` / `123456`
 
-## JSON Server
-O front-end está preparado para usar `http://localhost:3001` quando conectarmos os serviços às coleções. O dashboard e as páginas usam dados demonstrativos nesta primeira versão.
+**Segurança:** o login atual é somente uma simulação de interface. Não utilize essas credenciais em produção. O JSON Server não autentica nem autoriza usuários. A autenticação definitiva deverá ser implementada no Spring Boot com Spring Security, BCrypt e JWT. O formulário de cadastro persiste o cadastro básico do cliente, mas não cria uma credencial segura.
 
-Na pasta `mock-api`, execute o comando correspondente à versão instalada do JSON Server. Para JSON Server v0.x, por exemplo:
+## Funcionalidades disponíveis
+- Catálogo com busca, categoria e preço máximo.
+- Detalhes de produto e estoque.
+- Carrinho persistido no `localStorage`.
+- Checkout demonstrativo com Pix, cartão e boleto.
+- Registro de pedido e pagamento simulado no JSON Server.
+- Atualização demonstrativa do estoque após compra.
+- Área do cliente com pedidos.
+- Painel ADM com dashboard, CRUD de produtos, cadastro/edição de clientes, gestão de pedidos e consulta de pagamentos.
+- Rotas protegidas por perfil apenas no modo de demonstração.
 
-```bash
-npx json-server --watch db.json --port 3001
+## Integração futura com Spring Boot
+A comunicação HTTP fica em `src/services/api.js` e os recursos em `src/services/storeService.js`. Para apontar para Spring Boot, configure:
+```env
+VITE_API_URL=http://localhost:8080
+VITE_API_MODE=spring
+```
+O modo Spring acrescenta o prefixo `/api` aos recursos. Os contratos e formatos deverão ser alinhados com o Back-End; páginas e componentes não devem realizar `fetch` diretamente.
+
+## Estrutura
+```text
+src/
+  components/store/  # Cabeçalho, navegação, cards e UI compartilhada
+  contexts/          # Carrinho e sessão de demonstração
+  pages/             # Rotas e telas
+  services/          # Cliente HTTP e serviços de domínio
+  styles/            # Estilos globais e responsivos
+mock-api/
+  db.json            # Base local do JSON Server
 ```
 
-Se a versão instalada for v1, confirme a sintaxe no `package.json` e na documentação dessa versão.
+## Scripts
+- `npm run dev`: desenvolvimento
+- `npm run build`: build de produção
+- `npm run preview`: pré-visualização do build
+- `npm run lint`: ESLint
 
-## Rotas
-- `/` — Dashboard
-- `/produtos` — Produtos
-- `/clientes` — Clientes
-- `/pedidos` — Pedidos
-- `/pagamentos` — Pagamentos
-
-## Observações
-- O cadastro demonstrativo de produtos atualiza o estado em memória; a conexão com o `db.json` será feita na próxima etapa.
-- Botões de ações ainda exibem avisos de demonstração.
-- Os dados do dashboard são fictícios.
+## Limitações conhecidas da demonstração
+- Login e perfis não são seguros; são somente demonstrativos.
+- Pagamentos não se conectam a instituições financeiras.
+- Frete não é calculado; aparece como etapa a calcular.
+- A baixa de estoque é executada no cliente para demonstração. Na API definitiva deverá ser transacional no servidor para evitar concorrência e vendas acima do estoque.
+- A aplicação não substitui validações de negócio do Back-End.

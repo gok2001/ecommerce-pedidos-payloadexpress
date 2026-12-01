@@ -1,16 +1,22 @@
 {
   "produtos": [
-    {
-      "codigo": "PROD001",
-      "nome": "Mouse",
-      "descricao": "Mouse gamer RGB 4000 Dpi",
-      "preco": 800,
-      "quantidadeEmEstoque": 75,
-      "ativo": true,
-      "id": "YqPMkY5_3Og"
-    }
+    {"id":"prod-001","codigo":"PROD001","nome":"Notebook Ultra 15","descricao":"Notebook para produtividade, estudos e trabalho com excelente desempenho.","categoria":"Informática","preco":4299.90,"quantidadeEmEstoque":8,"imagem":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=900","ativo":true},
+    {"id":"prod-002","codigo":"PROD002","nome":"Headset Gamer Pro","descricao":"Headset confortável com áudio imersivo para jogos e chamadas.","categoria":"Acessórios","preco":349.90,"quantidadeEmEstoque":15,"imagem":"https://images.unsplash.com/photo-1599669454699-248893623440?w=900","ativo":true},
+    {"id":"prod-003","codigo":"PROD003","nome":"Mouse sem fio Precision","descricao":"Mouse sem fio ergonômico para trabalho e uso diário.","categoria":"Acessórios","preco":129.90,"quantidadeEmEstoque":25,"imagem":"https://images.unsplash.com/photo-1527814050087-3793815479db?w=900","ativo":true},
+    {"id":"prod-004","codigo":"PROD004","nome":"Monitor 24 Full HD","descricao":"Monitor de 24 polegadas com imagem nítida para produtividade.","categoria":"Monitores","preco":899.90,"quantidadeEmEstoque":6,"imagem":"https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=900","ativo":true},
+    {"id":"prod-005","codigo":"PROD005","nome":"Teclado Mecânico RGB","descricao":"Teclado mecânico com iluminação RGB e resposta precisa.","categoria":"Acessórios","preco":279.90,"quantidadeEmEstoque":12,"imagem":"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900","ativo":true},
+    {"id":"prod-006","codigo":"PROD006","nome":"Webcam Full HD","descricao":"Webcam Full HD para reuniões, aulas e transmissões.","categoria":"Periféricos","preco":219.90,"quantidadeEmEstoque":18,"imagem":"https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=900","ativo":true}
   ],
-  "clientes": [],
+  "clientes": [
+    {"id":"cli-001","nome":"Cliente Demonstração","email":"cliente@payloadexpress.com","cpf":"12345678901","telefone":"16999990000","ativo":true,"criadoEm":"2026-11-27T12:00:00.000Z"},
+    {"id":"cli-002","nome":"Mariana Silva","email":"mariana@email.com","cpf":"98765432100","telefone":"16988887777","ativo":true,"criadoEm":"2026-11-20T12:00:00.000Z"}
+  ],
   "pedidos": [],
-  "$schema": "./node_modules/json-server/schema.json"
+  "pagamentos": [],
+  "categorias": [
+    {"id":"cat-001","nome":"Informática"},
+    {"id":"cat-002","nome":"Acessórios"},
+    {"id":"cat-003","nome":"Monitores"},
+    {"id":"cat-004","nome":"Periféricos"}
+  ]
 }
