@@ -1,3 +1,5 @@
+> Referência histórica de 27/11/2026. Para o contrato implementado e decisões aprovadas, consulte [INTEGRACAO.md](INTEGRACAO.md).
+
 # Payload Express — Especificação técnica do Back-End
 
 **Versão:** 1.0  

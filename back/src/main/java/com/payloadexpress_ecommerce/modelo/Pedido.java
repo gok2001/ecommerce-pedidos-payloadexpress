@@ -52,6 +52,28 @@ public class Pedido {
     @Column(length = 240)
     private String comprovante;
 
+    @Column(name = "endereco_snapshot", length = 500)
+    private String endereco;
+    @Column(name = "criado_em")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.TIMESTAMP)
+    private java.time.Instant criadoEm;
+    @Column(precision=12,scale=2)
+    private BigDecimal subtotal;
+    @Column(precision=12,scale=2)
+    private BigDecimal total;
+    public BigDecimal getSubtotal() { return subtotal == null ? calcularValorTotal() : subtotal; }
+    public BigDecimal getTotal() { return total == null ? calcularValorTotal() : total; }
+    public String getEndereco() { return endereco; }
+    public java.time.Instant getCriadoEm() { return criadoEm; }
+    public void registrarCheckout(String endereco, String metodo) {
+        this.endereco = endereco;
+        this.tipoPagamento = metodo;
+        this.subtotal = calcularValorTotal();
+        this.total = subtotal;
+        if(total.compareTo(new BigDecimal("9999999999.99"))>0) throw new IllegalArgumentException("Total do pedido excede o limite monetário permitido.");
+        this.criadoEm = java.time.Instant.now();
+    }
+
     protected Pedido() {
         this.numero = null;
         this.cliente = null;

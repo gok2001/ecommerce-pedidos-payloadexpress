@@ -18,12 +18,17 @@ public class Cliente extends Pessoa {
     private String email;
     @Column(nullable = false, length = 20)
     private String telefone;
-    @Column(nullable = false, length = 240)
+    @Column(length = 240)
     private String endereco;
     @Column(nullable = false)
     private boolean ativo = true;
     @OneToMany(mappedBy = "cliente")
     private List<Pedido> pedidos = new ArrayList<>();
+
+    @Column(name = "criado_em")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.TIMESTAMP)
+    private java.time.Instant criadoEm = java.time.Instant.now();
+    public java.time.Instant getCriadoEm() { return criadoEm; }
 
     protected Cliente() {
         super();
@@ -47,7 +52,7 @@ public class Cliente extends Pessoa {
             throw new IllegalArgumentException("Email inválido. Informe um endereço no formato nome@dominio.com");
         }
 
-        this.email = email.trim();
+        this.email = email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public String getTelefone() {
@@ -83,11 +88,7 @@ public class Cliente extends Pessoa {
     }
 
     public void setEndereco(String endereco) {
-        if (endereco == null || endereco.isBlank()) {
-            throw new IllegalArgumentException("Endereço é obrigatório.");
-        }
-        
-        this.endereco = endereco.trim();
+        this.endereco = endereco == null || endereco.isBlank() ? null : endereco.trim();
     }
 
     @Override

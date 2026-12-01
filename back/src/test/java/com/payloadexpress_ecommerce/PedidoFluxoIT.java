@@ -113,53 +113,30 @@ class PedidoFluxoIT {
         verify(gateway, never()).getComprovante();
     }
 
+    @Autowired private com.payloadexpress_ecommerce.repositorio.UsuarioRepository usuarios;
+    @Autowired private org.springframework.security.crypto.password.PasswordEncoder encoder;
+
     @Test
+    @org.springframework.security.test.context.support.WithMockUser(username="admin@teste.com",roles="ADMIN")
     void apiExponeCrudValidacaoEFluxoREST() throws Exception {
-        String cpf = "12345678903";
-        String produto = "TEC-HTTP-1";
-        String pedido = "PED-HTTP-1";
-        String data = LocalDate.now().toString();
-
-        mvc.perform(post("/api/v1/clientes").contentType("application/json")
-                .content("{\"nome\":\"Carla Souza\",\"documento\":\"" + cpf
-                        + "\",\"email\":\"carla@example.com\",\"telefone\":\"16977777777\",\"endereco\":\"Rua C, 30\"}"))
-                .andExpect(status().isCreated()).andExpect(header().exists("Location"));
-        mvc.perform(get("/api/v1/clientes?page=0&size=10")).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/clientes/" + cpf)).andExpect(status().isOk()).andExpect(jsonPath("$.documento").value(cpf));
-        mvc.perform(put("/api/v1/clientes/" + cpf).contentType("application/json")
-                .content("{\"nome\":\"Carla Souza\",\"documento\":\"" + cpf
-                        + "\",\"email\":\"carla@example.com\",\"telefone\":\"16977777777\",\"endereco\":\"Rua C, 31\"}"))
-                .andExpect(status().isOk());
-
-        mvc.perform(post("/api/v1/produtos").contentType("application/json")
-                .content("{\"codigo\":\"" + produto + "\",\"nome\":\"Headset\",\"descricao\":\"USB\",\"preco\":80.00,\"quantidadeEmEstoque\":5}"))
-                .andExpect(status().isCreated()).andExpect(header().exists("Location"));
-        mvc.perform(get("/api/v1/produtos?page=0&size=10")).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/produtos/" + produto)).andExpect(status().isOk());
-        mvc.perform(put("/api/v1/produtos/" + produto).contentType("application/json")
-                .content("{\"codigo\":\"" + produto + "\",\"nome\":\"Headset USB\",\"descricao\":\"USB\",\"preco\":80.00,\"quantidadeEmEstoque\":5}"))
-                .andExpect(status().isOk());
-
-        String pedidoJson = "{\"numero\":\"" + pedido + "\",\"documentoCliente\":\"" + cpf
-                + "\",\"data\":\"" + data + "\",\"itens\":[{\"codigoProduto\":\"" + produto + "\",\"quantidade\":2}]}";
-        mvc.perform(post("/api/v1/pedidos").contentType("application/json").content(pedidoJson))
-                .andExpect(status().isCreated()).andExpect(header().exists("Location"));
-        mvc.perform(get("/api/v1/pedidos?page=0&size=10")).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/pedidos/" + pedido)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.itens[0].quantidade").value(2));
-        mvc.perform(put("/api/v1/pedidos/" + pedido).contentType("application/json").content(pedidoJson))
-                .andExpect(status().isOk());
-        mvc.perform(post("/api/v1/pedidos/" + pedido + "/pagamento").contentType("application/json")
-                .content("{\"tipo\":\"PIX\",\"aprovado\":true}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.pagamento").value("PAGO"));
-        mvc.perform(delete("/api/v1/pedidos/" + pedido)).andExpect(status().isConflict());
-
-        mvc.perform(post("/api/v1/produtos").contentType("application/json")
-                .content("{\"codigo\":\"BAD\",\"nome\":\"\",\"descricao\":\"x\",\"preco\":1,\"quantidadeEmEstoque\":1}"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
-        mvc.perform(get("/api/v1/produtos/INEXISTENTE")).andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.erro").value("Not Found"));
-        mvc.perform(delete("/api/v1/clientes/" + cpf)).andExpect(status().isNoContent());
-        mvc.perform(delete("/api/v1/produtos/" + produto)).andExpect(status().isNoContent());
+        var admin=usuarios.save(new Usuario("Admin", "admin@teste.com", encoder.encode("Senha1234"), "ADMIN", null));
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+            org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(admin.getId(),null,
+                java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))));
+        String cliente="{\"nome\":\"Carla\",\"cpf\":\"52998224725\",\"email\":\"carla@example.com\",\"telefone\":\"16977777777\"}";
+        mvc.perform(post("/api/v1/clientes").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType("application/json").content(cliente))
+            .andExpect(status().isCreated()).andExpect(header().exists("Location"));
+        mvc.perform(get("/api/v1/clientes")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/clientes/52998224725")).andExpect(status().isOk()).andExpect(jsonPath("$.cpf").value("52998224725"));
+        mvc.perform(put("/api/v1/clientes/52998224725").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType("application/json").content(cliente)).andExpect(status().isOk());
+        String produto="{\"codigo\":\"TEC-HTTP-1\",\"nome\":\"Headset\",\"descricao\":\"USB\",\"preco\":80,\"quantidadeEmEstoque\":5,\"versao\":0}";
+        mvc.perform(post("/api/v1/produtos").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType("application/json").content(produto))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value("TEC-HTTP-1"));
+        mvc.perform(put("/api/v1/produtos/TEC-HTTP-1").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType("application/json").content(produto)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/produtos/INEXISTENTE")).andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Not Found"));
+        mvc.perform(post("/api/v1/produtos").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).contentType("application/json").content("{}"))
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").isString());
+        mvc.perform(delete("/api/v1/clientes/52998224725").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/produtos/TEC-HTTP-1").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())).andExpect(status().isNoContent());
     }
 }

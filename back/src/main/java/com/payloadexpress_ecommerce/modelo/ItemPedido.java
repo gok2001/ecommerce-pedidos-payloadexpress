@@ -30,6 +30,13 @@ public class ItemPedido {
     @JoinColumn(name = "pedido_numero", nullable = false)
     private Pedido pedido;
 
+    @Column(name = "nome_produto", length = 120)
+    private String nomeProduto;
+    @Column(name = "snapshot_reconstruido", nullable = false)
+    private boolean snapshotReconstruido;
+    public String getNomeProduto() { return nomeProduto; }
+    public boolean isSnapshotReconstruido() { return snapshotReconstruido; }
+
     protected ItemPedido() {
     }
 
@@ -47,6 +54,7 @@ public class ItemPedido {
         }
 
         this.produto = produto;
+        this.nomeProduto = produto.getNome();
         this.quantidade = quantidade;
         this.precoPraticado = precoPraticado;
     }

@@ -1,28 +1,33 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { authService } from '../services/authService.js'
 const AuthContext = createContext(null)
-const DEMO_USERS = [
-  { email: 'admin@payloadexpress.com', password: 'admin123', name: 'Administrador', role: 'ADMIN' },
-  { email: 'cliente@payloadexpress.com', password: '123456', name: 'Cliente Demonstração', role: 'CLIENTE' }
-]
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('payload_user') || 'null'))
-  function login(email, password) {
-    const found = DEMO_USERS.find(item => item.email.toLowerCase() === email.toLowerCase() && item.password === password)
-    if (!found) throw new Error('E-mail ou senha inválidos. Utilize uma das contas de demonstração informadas no README.')
-    const session = { name: found.name, email: found.email, role: found.role }
-    localStorage.setItem('payload_user', JSON.stringify(session))
-    localStorage.setItem('payload_token', 'demo-token-not-for-production')
-    setUser(session)
-    return session
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    localStorage.removeItem('payload_user')
+    localStorage.removeItem('payload_token')
+    authService.me().then(value => { if (active) setUser(value) })
+      .catch(e => { if (active && e.status !== 401) setError(e.message) })
+      .finally(() => { if (active) setLoading(false) })
+    const unauthorized = () => { setUser(null); setError('Sua sessão expirou. Entre novamente.') }
+    window.addEventListener('payload:unauthorized', unauthorized)
+    return () => { active = false; window.removeEventListener('payload:unauthorized', unauthorized) }
+  }, [])
+  async function login(email, password) {
+    const session = await authService.login(email, password)
+    setUser(session); setError(''); return session
   }
-  function register(data) {
-    const session = { name: data.nome, email: data.email, role: 'CLIENTE' }
-    localStorage.setItem('payload_user', JSON.stringify(session))
-    localStorage.setItem('payload_token', 'demo-token-not-for-production')
-    setUser(session)
-    return session
+  async function register(data) {
+    const session = await authService.register(data)
+    setUser(session); setError(''); return session
   }
-  function logout() { localStorage.removeItem('payload_user'); localStorage.removeItem('payload_token'); setUser(null) }
-  return <AuthContext.Provider value={{ user, login, register, logout }}>{children}</AuthContext.Provider>
+  async function logout() {
+    try { await authService.logout(); setUser(null); setError('') }
+    catch (e) { if (e.status === 401) setUser(null); else setError(`Não foi possível sair: ${e.message}`) }
+  }
+  return <AuthContext.Provider value={{ user, loading, error, login, register, logout }}>{children}</AuthContext.Provider>
 }
 export const useAuth = () => useContext(AuthContext)
