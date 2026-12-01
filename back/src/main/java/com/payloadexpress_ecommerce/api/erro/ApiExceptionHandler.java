@@ -57,8 +57,8 @@ public class ApiExceptionHandler {
         return erro(HttpStatus.BAD_REQUEST, "O corpo JSON está ausente ou malformado.", r);
     }
 
-    @ExceptionHandler(NoHandlerFoundException.class)
-    ResponseEntity<ErroResponse> rotaInexistente(NoHandlerFoundException e, HttpServletRequest r) {
+    @ExceptionHandler({NoHandlerFoundException.class, org.springframework.web.servlet.resource.NoResourceFoundException.class})
+    ResponseEntity<ErroResponse> rotaInexistente(Exception e, HttpServletRequest r) {
         return erro(HttpStatus.NOT_FOUND, "Endpoint não encontrado.", r);
     }
 
@@ -67,6 +67,31 @@ public class ApiExceptionHandler {
         return erro(HttpStatus.METHOD_NOT_ALLOWED, "Verbo HTTP não permitido para este endpoint.", r);
     }
 
+    @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+    ResponseEntity<ErroResponse> autenticacao(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.UNAUTHORIZED, "Credenciais inválidas ou sessão expirada.", r);
+    }
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    ResponseEntity<ErroResponse> proibido(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.FORBIDDEN, "Acesso não permitido.", r);
+    }
+    @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
+    ResponseEntity<ErroResponse> bloqueio(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.CONFLICT, "Recurso em atualização. Tente novamente com a mesma chave.", r);
+    }
+    @ExceptionHandler({org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.data.mapping.PropertyReferenceException.class})
+    ResponseEntity<ErroResponse> parametroInvalido(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.BAD_REQUEST, "Parâmetro de consulta inválido.", r);
+    }
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<ErroResponse> midiaInvalida(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Use Content-Type application/json.", r);
+    }
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    ResponseEntity<ErroResponse> versaoDesatualizada(Exception e, HttpServletRequest r) {
+        return erro(HttpStatus.CONFLICT, "Recurso atualizado por outra operação. Recarregue e tente novamente.", r);
+    }
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErroResponse> falhaInterna(Exception e, HttpServletRequest r) {
         return erro(HttpStatus.INTERNAL_SERVER_ERROR, "Falha interna ao processar a solicitação.", r);

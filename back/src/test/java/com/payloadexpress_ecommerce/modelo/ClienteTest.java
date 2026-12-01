@@ -1,4 +1,5 @@
 package com.payloadexpress_ecommerce.modelo;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -95,18 +96,10 @@ class ClienteTest {
     }
 
     @Test
-    @DisplayName("Deve rejeitar endereço vazio")
-    void deveRejeitarEnderecoVazio() {
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> new Cliente(
-                "Ana",
-                "12345678901",
-                "ana@email.com",
-                "16999999999",
-                "   "
-            )
-        );
+    @DisplayName("Cadastro não exige endereço; entrega é informada no checkout")
+    void devePermitirCadastroSemEndereco() {
+        assertNull(new Cliente("Ana", "12345678901", "ana@email.com", "16999999999", null).getEndereco());
+        assertNull(new Cliente("Ana", "12345678901", "ana@email.com", "16999999999", "   ").getEndereco());
     }
 
     @Test

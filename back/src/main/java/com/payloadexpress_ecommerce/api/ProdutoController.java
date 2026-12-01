@@ -17,13 +17,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/produtos")
 public class ProdutoController {
     private final ProdutoService service;
-    public ProdutoController(ProdutoService service) { this.service = service; }
+    private final com.payloadexpress_ecommerce.security.Acesso acesso;
+    public ProdutoController(ProdutoService service, com.payloadexpress_ecommerce.security.Acesso acesso) { this.service = service; this.acesso = acesso; }
 
     @GetMapping
-    public Page<ProdutoResponse> listar(@PageableDefault(size = 20, sort = "codigo", direction = Sort.Direction.ASC) Pageable pageable) {
-        return service.listar(pageable);
+    public Page<ProdutoResponse> listar(@PageableDefault(size = 20, sort = "codigo", direction = Sort.Direction.ASC) Pageable pageable, @RequestParam(required=false) String nome, @RequestParam(required=false) String categoria, @RequestParam(required=false) Boolean ativo) {
+        return service.listar(pageable, nome, categoria, acesso.admin() ? ativo : true);
     }
-    @GetMapping("/{codigo}") public ProdutoResponse buscar(@PathVariable String codigo) { return service.buscar(codigo); }
+    @GetMapping("/{codigo}") public ProdutoResponse buscar(@PathVariable String codigo) { return service.buscar(codigo, acesso.admin()); }
     @PostMapping
     public ResponseEntity<ProdutoResponse> criar(@Valid @RequestBody ProdutoRequest request) {
         ProdutoResponse salvo = service.criar(request);
@@ -32,6 +33,7 @@ public class ProdutoController {
     }
     @PutMapping("/{codigo}")
     public ProdutoResponse atualizar(@PathVariable String codigo, @Valid @RequestBody ProdutoRequest request) {
+        if(request.versao()==null) throw new IllegalArgumentException("Informe a versão atual do produto para editar.");
         return service.atualizar(codigo, request);
     }
     @DeleteMapping("/{codigo}") public ResponseEntity<Void> excluir(@PathVariable String codigo) {

@@ -1,49 +1,23 @@
 package com.payloadexpress_ecommerce.api;
-
 import java.net.URI;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import com.payloadexpress_ecommerce.api.dto.PagamentoRequest;
-import com.payloadexpress_ecommerce.api.dto.PedidoRequest;
-import com.payloadexpress_ecommerce.api.dto.PedidoResponse;
-import com.payloadexpress_ecommerce.excecao.EstoqueInsuficienteException;
-import com.payloadexpress_ecommerce.excecao.PagamentoRecusadoException;
-import com.payloadexpress_ecommerce.excecao.PedidoInvalidoException;
-import com.payloadexpress_ecommerce.servico.PedidoService;
 import jakarta.validation.Valid;
-
-@RestController
-@RequestMapping("/api/v1/pedidos")
+import com.payloadexpress_ecommerce.api.dto.*;
+import com.payloadexpress_ecommerce.servico.PedidoService;
+@RestController @RequestMapping("/api/v1/pedidos")
 public class PedidoController {
     private final PedidoService service;
-    public PedidoController(PedidoService service) { this.service = service; }
-
-    @GetMapping
-    public Page<PedidoResponse> listar(@PageableDefault(size = 20, sort = "data", direction = Sort.Direction.DESC) Pageable pageable) {
-        return service.listar(pageable);
+    public PedidoController(PedidoService service) { this.service=service; }
+    @GetMapping public Page<PedidoResponse> listar(@PageableDefault(size=20,sort={"criadoEm","numero"},direction=Sort.Direction.DESC) Pageable pageable) { return service.listar(pageable); }
+    @GetMapping("/meus") public Page<PedidoResponse> meus(@PageableDefault(size=20,sort={"criadoEm","numero"},direction=Sort.Direction.DESC) Pageable pageable) { return service.meus(pageable); }
+    @GetMapping("/{numero}") public PedidoResponse buscar(@PathVariable String numero) { return service.buscarAutorizado(numero); }
+    @PostMapping public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody CheckoutRequest req,
+        @RequestHeader(value="Idempotency-Key",required=false) String chave) throws Exception {
+        var pedido=service.checkout(req,chave);
+        return ResponseEntity.created(URI.create("/api/v1/pedidos/"+pedido.numero())).body(pedido);
     }
-    @GetMapping("/{numero}") public PedidoResponse buscar(@PathVariable String numero) { return service.buscar(numero); }
-    @PostMapping
-    public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoRequest request) throws EstoqueInsuficienteException {
-        PedidoResponse salvo = service.criar(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{numero}").buildAndExpand(salvo.numero()).toUri();
-        return ResponseEntity.created(location).body(salvo);
-    }
-    @PutMapping("/{numero}")
-    public PedidoResponse atualizar(@PathVariable String numero, @Valid @RequestBody PedidoRequest request) throws EstoqueInsuficienteException {
-        return service.atualizar(numero, request);
-    }
-    @DeleteMapping("/{numero}") public ResponseEntity<Void> excluir(@PathVariable String numero) throws PedidoInvalidoException {
-        service.excluir(numero); return ResponseEntity.noContent().build();
-    }
-    @PostMapping("/{numero}/pagamento")
-    public PedidoResponse pagar(@PathVariable String numero, @Valid @RequestBody PagamentoRequest request)
-            throws PedidoInvalidoException, PagamentoRecusadoException {
-        return service.pagarSimulado(numero, request.tipo(), request.aprovado());
-    }
+    @PatchMapping("/{numero}") public PedidoResponse status(@PathVariable String numero,@Valid @RequestBody StatusPedidoRequest req) throws Exception { return service.alterarStatus(numero,req.status()); }
 }

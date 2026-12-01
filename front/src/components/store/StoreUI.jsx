@@ -51,12 +51,13 @@ function SidebarLink({ to, icon: Icon, children, end = false, badge, onClick, pl
 
 export function StoreHeader() {
   const { count } = useCart()
-  const { user, logout } = useAuth()
+  const { user, logout, error } = useAuth()
   return (
     <SidebarFrame title="ÁREA DO CLIENTE" footer={
       <>
+        {error && <div className="alert error" role="alert">{error}</div>}
         {user?.role === 'ADMIN' && <Link to="/admin" className="px-sidebar-link"><LayoutDashboard size={19}/><span>Painel administrativo</span></Link>}
-        {user && <div className="px-user-chip"><span className="px-avatar">{(user.name || user.nome || 'C').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user.name || user.nome || 'Cliente'}</b><small>{user.role === 'ADMIN' ? 'Administrador' : 'Minha conta'}</small></span></div>}
+        {user && <div className="px-user-chip"><span className="px-avatar">{(user.nome || 'C').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user.nome || 'Cliente'}</b><small>{user.role === 'ADMIN' ? 'Administrador' : 'Minha conta'}</small></span></div>}
         {user ? <button className="px-sidebar-link px-logout" onClick={logout}><LogOut size={19}/><span>Sair</span></button> : <Link className="px-sidebar-link" to="/login"><UserRound size={19}/><span>Entrar</span></Link>}
       </>
     }>
@@ -73,11 +74,12 @@ export function StoreFooter() {
 }
 
 export function AdminNav() {
-  const { user, logout } = useAuth()
+  const { user, logout, error } = useAuth()
   return (
     <SidebarFrame title="PAINEL ADMINISTRATIVO" footer={
       <>
-        <div className="px-user-chip"><span className="px-avatar">{(user?.name || 'A').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user?.name || 'Administrador'}</b><small>Administrador</small></span></div>
+        {error && <div className="alert error" role="alert">{error}</div>}
+        <div className="px-user-chip"><span className="px-avatar">{(user?.nome || 'A').slice(0,1).toUpperCase()}</span><span className="px-user-copy"><b>{user?.nome || 'Administrador'}</b><small>Administrador</small></span></div>
         <Link to="/loja" className="px-sidebar-link"><Store size={19}/><span>Visualizar loja</span></Link>
         <button className="px-sidebar-link px-logout" onClick={logout}><LogOut size={19}/><span>Sair</span></button>
       </>
@@ -96,15 +98,15 @@ export function ProductCard({ product, onAdd }) {
   const productPrice = Number(product.preco ?? product.price ?? 0)
   return (
     <article className="product-card">
-      <Link to={`/produto/${product.id}`} className="product-image">
+      <Link to={`/produto/${encodeURIComponent(product.id)}`} className="product-image">
         <img src={product.imagem || product.image || 'https://placehold.co/600x420/171b20/d6a928?text=Payload+Express'} alt={name}/>
         <span>{product.categoria || product.category || 'Tecnologia'}</span>
       </Link>
       <div className="product-info">
         <small>{product.codigo || 'PAYLOAD'}</small>
-        <Link to={`/produto/${product.id}`}><h3>{name}</h3></Link>
+        <Link to={`/produto/${encodeURIComponent(product.id)}`}><h3>{name}</h3></Link>
         <p>{product.descricao || product.description || 'Produto selecionado Payload Express.'}</p>
-        <div className="product-buy"><strong>{productPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong><button onClick={() => onAdd(product)} aria-label={`Adicionar ${name} ao carrinho`} title="Adicionar ao carrinho"><ShoppingCart size={21} strokeWidth={2.2}/></button></div>
+        <div className="product-buy"><strong>{productPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong><button disabled={product.ativo === false || Number(product.quantidadeEmEstoque) <= 0} onClick={() => onAdd(product)} aria-label={`Adicionar ${name} ao carrinho`} title="Adicionar ao carrinho"><ShoppingCart size={21} strokeWidth={2.2}/></button></div>
       </div>
     </article>
   )

@@ -7,6 +7,7 @@ import {
 } from 'recharts'
 import { produtosService, clientesService, pedidosService, pagamentosService } from '../../services/storeService'
 import './AdminDashboard.css'
+import { pedidoConfirmado, totaisPorMetodo } from '../../services/metrics.js'
 
 const money = value => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const COLORS = ['#f5c518', '#28c987', '#f59e0b', '#ef5350', '#77818b']
@@ -50,7 +51,7 @@ export default function AdminDashboard() {
     return () => { active = false }
   }, [])
 
-  const confirmedOrders = data.orders.filter(order => ['PAGO', 'ENTREGUE'].includes(String(order.status || '').toUpperCase()))
+  const confirmedOrders = data.orders.filter(pedidoConfirmado)
   const revenue = confirmedOrders.reduce((sum, order) => sum + Number(order.total || 0), 0)
 
   const salesByMonth = useMemo(() => {
@@ -66,12 +67,12 @@ export default function AdminDashboard() {
     })
     const lookup = new Map(months.map(item => [item.key, item]))
     data.orders.forEach(order => {
-      const date = new Date(order.dataCriacao || order.data || order.createdAt)
+      const date = new Date(order.dataCriacao || (order.dataLegada ? `${order.dataLegada}T12:00:00` : NaN))
       if (Number.isNaN(date.getTime())) return
       const bucket = lookup.get(monthKey(date))
       if (!bucket) return
       bucket.orders += 1
-      if (['PAGO', 'ENTREGUE'].includes(String(order.status || '').toUpperCase())) {
+      if (pedidoConfirmado(order)) {
         bucket.sales += Number(order.total || 0)
       }
     })
@@ -82,6 +83,7 @@ export default function AdminDashboard() {
     const labels = {
       ENTREGUE: 'Entregues',
       PAGO: 'Pagos',
+      ENVIADO: 'Enviados',
       PROCESSANDO: 'Em processamento',
       EM_PROCESSAMENTO: 'Em processamento',
       PENDENTE: 'Pendentes',
@@ -98,11 +100,7 @@ export default function AdminDashboard() {
   }, [data.orders])
 
   const paymentData = useMemo(() => {
-    const totals = new Map()
-    data.payments.forEach(payment => {
-      const method = String(payment.metodo || payment.formaPagamento || 'OUTROS').toUpperCase()
-      totals.set(method, (totals.get(method) || 0) + Number(payment.valor || 0))
-    })
+    const totals = totaisPorMetodo(data.payments)
     const names = { CARTAO: 'Cartão', PIX: 'Pix', BOLETO: 'Boleto', TRANSFERENCIA: 'Transferência' }
     return [...totals.entries()].map(([method, value]) => ({
       method: names[method] || method,
@@ -209,7 +207,7 @@ export default function AdminDashboard() {
           }
         </article>
       </section>
-      <p className="admin-dashboard-note">Os gráficos são calculados com os registros disponíveis no JSON Server.</p>
+      <p className="admin-dashboard-note">Os gráficos usam os dados persistidos na API. Pedidos legados podem não possuir pagamento registrado ou horário original.</p>
     </div>
   )
 }

@@ -27,6 +27,21 @@ public class Produto {
     @Column(nullable = false)
     private boolean ativo;
 
+    @jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @jakarta.persistence.JoinColumn(name = "categoria")
+    private Categoria categoria;
+    @Column(length = 500)
+    private String imagem;
+    public String getCategoria() { return categoria == null ? null : categoria.getNome(); }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+    public String getImagem() { return imagem; }
+    public void setImagem(String imagem) { this.imagem = imagem; }
+
+    @jakarta.persistence.Version
+    @Column(nullable=false)
+    private Long versao;
+    public Long getVersao() { return versao; }
+
     protected Produto() {
         this.codigo = null;
     }
