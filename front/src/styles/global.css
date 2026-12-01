@@ -1,7 +1,1 @@
-@import './variables.css';
-@import './app.css';
-@import '../components/Sidebar/Sidebar.css';
-@import '../components/Header/Header.css';
-@import '../components/StatCard/StatCard.css';
-@import '../pages/Dashboard/Dashboard.css';
-@import '../pages/SharedPages.css';
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #f0c94e;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.55}img{max-width:100%}

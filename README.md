@@ -1,5 +1,14 @@
-# Sistema de Gestão de Pedidos — E-commerce
+# Payload Express
 
+<<<<<<< HEAD
+Projeto acadêmico de gestão de pedidos para e-commerce.
+
+- `front/`: React + Vite — loja virtual e painel administrativo.
+- `mock-api/`: JSON Server — API simulada e persistência local para desenvolvimento.
+- `back/`: código Java existente; integração Spring Boot ainda pendente.
+
+Consulte `front/README.md` para requisitos, execução, contas de demonstração, rotas e integração futura.
+=======
 Atividade da Unidade Curricular Desenvolvimento Back-end (SENAI), implementada pela equipe Payload Express.
 
 ## Tecnologias
@@ -56,3 +65,4 @@ A coleção exportada do Postman está em postman/ecommerce-pedidos-payloadexpre
 - .github/workflows/ci.yml: build, testes e publicação do relatório JaCoCo
 - postman/: coleção de requisições REST exportada
 - docs/: decisões de migração, persistência, cobertura e contrato REST
+>>>>>>> 3c84142026b8b0d2f8b6ad958de99c4297fbf143

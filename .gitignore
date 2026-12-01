@@ -1,3 +1,31 @@
+<<<<<<< HEAD
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS/editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Java
+**/target/
+*.class
+
+# Local databases / temporary files
+*.sqlite
+*.db
+*.swp
+*.swo
+=======
 target/
 **/target/
 *.class
@@ -6,3 +34,4 @@ target/
 .vscode/
 .DS_Store
 .env
+>>>>>>> 3c84142026b8b0d2f8b6ad958de99c4297fbf143
