@@ -1,7 +1,6 @@
 package com.payloadexpress_ecommerce.servico;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
