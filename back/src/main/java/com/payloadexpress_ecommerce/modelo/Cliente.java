@@ -1,12 +1,33 @@
 package com.payloadexpress_ecommerce.modelo;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
 // Classe responsável pelo cadastro de clientes
 // Herda dados da class Pessoa
+@Entity
+@Table(name = "clientes")
 public class Cliente extends Pessoa {
 
+    @Column(nullable = false, unique = true, length = 160)
     private String email;
+    @Column(nullable = false, length = 20)
     private String telefone;
+    @Column(nullable = false, length = 240)
     private String endereco;
+    @Column(nullable = false)
+    private boolean ativo = true;
+    @OneToMany(mappedBy = "cliente")
+    private List<Pedido> pedidos = new ArrayList<>();
+
+    protected Cliente() {
+        super();
+    }
 
     public Cliente(String nome, String cpf, String email, String telefone, String endereco) {
 
@@ -43,6 +64,22 @@ public class Cliente extends Pessoa {
 
     public String getEndereco() {
         return endereco;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void desativar() {
+        this.ativo = false;
+    }
+
+    public void ativar() {
+        this.ativo = true;
+    }
+
+    public List<Pedido> getPedidos() {
+        return pedidos;
     }
 
     public void setEndereco(String endereco) {

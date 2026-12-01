@@ -1,88 +1,58 @@
 # Sistema de Gestão de Pedidos — E-commerce
 
-> Atividade desafiadora da Unidade Curricular **Desenvolvimento Back-end**
-> Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas — Turma CSTADS601
-
-## Equipe / Squad
-
-| Nome | Papel na Aula 01 |
-|---|---|
-| _Guilherme Orige Kernbichler_ | Responsável do dia |
-| _Davi Livino Mazoti_ | |
-| _João Paulo Arábia da Silva_ | |
-
-## Descrição do desafio
-
-_A equipe de desenvolvimento Payload Express, recebeu a demanda de construir um sistema de gestão 
-de pedidos para um e-commerce de produtos eletrônicos, contemplando cadastro de produtos,
-clientes, pedidos e processamento de pagamentos._
-
-## Funcionalidades previstas
-
-- [ ] Cadastro e gerenciamento de produtos - Davi
-- [ ] Cadastro e gerenciamento de clientes - João
-- [ ] Criação e gerenciamento de pedidos - Guilherme
-- [ ] Processamento de pagamentos (cartão, boleto, Pix) - João
-- [ ] Testes automatizados (unitários e de integração) - Guilherme
-- [ ] Pipeline de CI/CD - Davi
-- [ ] API REST para consumo por um front-end - João, Davi, Guilherme
+Atividade da Unidade Curricular Desenvolvimento Back-end (SENAI), implementada pela equipe Payload Express.
 
 ## Tecnologias
 
-- Java
-- Maven
-- Git / GitHub
-- _(demais tecnologias serão adicionadas ao longo do semestre: JUnit, Spring Boot, banco de
-  dados, GitHub Actions...)_
+- Java 17 e Maven
+- Spring Boot 3.5
+- Spring Data JPA / Hibernate
+- H2 para desenvolvimento local e testes; MySQL para perfil de produção
+- JUnit 5, Mockito e JaCoCo
+- GitHub Actions
 
-## Estrutura de pastas
+## Executar
 
-```
-ecommerce-pedidos-payloadexpress/
-├── back/
-│   ├── pom.xml
-│   └── src/
-│       ├── main/java/com/payloadexpress_ecommerce/
-│       │   ├── modelo/
-│       │   ├── excecao/
-│       │   ├── util/
-│       │   └── App.java
-│       └── test/java/com/payloadexpress_ecommerce/AppTest.java
-├── front/
-└── README.md
-```
+A aplicação usa H2 em memória por padrão, então pode ser iniciada sem instalar ou configurar um banco:
 
-## Como rodar o projeto
+    cd back
+    mvn spring-boot:run
 
-_(Preencher a partir das próximas aulas, conforme o projeto evoluir.)_
+Execute testes unitários, de integração e gere o relatório de cobertura:
 
-## Roadmap do projeto (por aula)
+    mvn clean verify
 
-| Aula | Entrega |
+O HTML de cobertura estará em back/target/site/jacoco/index.html. O workflow do GitHub também publica o diretório como artefato da execução.
+
+Para produção, configure as variáveis DB_URL, DB_USERNAME e DB_PASSWORD e inicie com o perfil prod. Esse perfil valida o schema existente e não armazena credenciais no repositório.
+
+## API REST
+
+A API usa prefixo /api/v1 e DTOs para entrada e saída.
+
+| Recurso | Endpoints |
 |---|---|
-| 01 | Repositório criado, estruturado, com README e commit inicial |
-| 02 | Fluxo de branches e primeiro Pull Request revisado |
-| 03 | Classe utilitária (Utils) do domínio |
-| 04 | Classes de domínio inicial (Produto, Cliente, Pedido, ItemPedido) |
-| 05 | Encapsulamento e abstração aplicados |
-| 06 | Hierarquia de formas de pagamento (herança) |
-| 07 | Relacionamentos entre classes do domínio |
-| 08 | Módulo de pagamento polimórfico |
-| 09 | Tratamento de exceções |
-| 10 | Suíte de testes unitários |
-| 11 | Suíte de testes de integração + relatório de cobertura |
-| 12 | Persistência: conexão, Create e Read |
-| 13 | Persistência: Update, Delete e padrão DAO/Repository |
-| 14 | Migração para Spring Boot |
-| 15 | API REST + pipeline CI/CD |
-| 16 | Entrega final, documentação e apresentação |
+| Produtos | GET/POST /api/v1/produtos e GET/PUT/DELETE /api/v1/produtos/{codigo} |
+| Clientes | GET/POST /api/v1/clientes e GET/PUT/DELETE /api/v1/clientes/{documento} |
+| Pedidos | GET/POST /api/v1/pedidos e GET/PUT/DELETE /api/v1/pedidos/{numero} |
+| Pagamento simulado | POST /api/v1/pedidos/{numero}/pagamento |
 
-## Combinado da equipe (ética e convivência)
+Listas aceitam page, size e sort. POST retorna 201 com Location; DELETE retorna 204; erros usam um corpo padronizado e status 400, 404, 409 ou 5xx conforme a situação.
 
-1. _Respeito mútuo_
-2. _Colaboração entre os integrantes_
-3. _Divisão justa das tarefas_
+A coleção exportada do Postman está em postman/ecommerce-pedidos-payloadexpress.postman_collection.json. As decisões de persistência e os critérios de avaliação das Aulas 11 a 15 estão registrados em docs/06-relatorio-aulas-11-15.md.
 
-## Licença
+## Decisões do domínio
 
-Projeto acadêmico — Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe".
+- Exclusão de Cliente e Produto é lógica, preservando pedidos e histórico.
+- Itens são composição do pedido; cascade e orphanRemoval removem os itens junto com o pedido.
+- Pedido pago não pode ser excluído. O cancelamento devolve o estoque apenas em pedido ainda pendente e não pago.
+- Regras de domínio ficam nas entidades; coordenação e transações ficam nos serviços; HTTP fica nos controladores.
+
+## Estrutura
+
+- back/src/main/java: domínio, repositórios, serviços, DTOs, controladores e tratamento de erros
+- back/src/test/java: testes unitários e testes de integração terminados em IT
+- back/src/main/resources: configuração dos perfis local, teste e produção
+- .github/workflows/ci.yml: build, testes e publicação do relatório JaCoCo
+- postman/: coleção de requisições REST exportada
+- docs/: decisões de migração, persistência, cobertura e contrato REST
