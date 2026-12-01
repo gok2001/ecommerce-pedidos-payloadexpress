@@ -7,22 +7,56 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 import com.payloadexpress_ecommerce.excecao.EstoqueInsuficienteException;
 import com.payloadexpress_ecommerce.excecao.PagamentoRecusadoException;
 import com.payloadexpress_ecommerce.excecao.PedidoInvalidoException;
 
 // Classe responsável pela criação de pedidos
+@Entity
+@Table(name = "pedidos")
 public class Pedido {
 
-    private final String numero;
-    private final Cliente cliente;
-    private final String data;
-    private final List<ItemPedido> listaDeItens = new ArrayList<>();
+    @Id
+    @Column(length = 40, nullable = false)
+    private String numero;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cliente_documento", nullable = false)
+    private Cliente cliente;
+    @Column(name = "data_pedido", nullable = false, length = 10)
+    private String data;
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ItemPedido> listaDeItens = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(name = "situacao_pedido", nullable = false, length = 20)
     private SituacaoPedido situacaoPedido = SituacaoPedido.PENDENTE;
+    @Transient
     private ProcessadorPagamento formaPagamento;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "situacao_pagamento", nullable = false, length = 20)
     private SituacaoPagamento situacaoPagamento = SituacaoPagamento.ABERTO;
+    @Column(length = 80)
+    private String tipoPagamento;
+    @Column(length = 240)
     private String comprovante;
 
+    protected Pedido() {
+        this.numero = null;
+        this.cliente = null;
+        this.data = null;
+    }
     public Pedido(String numero, Cliente cliente, String data, SituacaoPedido situacaoPedido) {
         if (numero == null || numero.isBlank()) {
             throw new IllegalArgumentException("Número do pedido é obrigatório.");
@@ -106,6 +140,7 @@ public class Pedido {
 
         ItemPedido itemPedido = new ItemPedido(produto, quantidade, produto.getPreco());
         produto.baixarEstoque(quantidade);
+        itemPedido.setPedido(this);
         listaDeItens.add(itemPedido);
     }
 
@@ -139,6 +174,7 @@ public class Pedido {
         }
 
         this.formaPagamento = processador;
+        this.tipoPagamento = processador.getDescricao();
         this.comprovante = processador.getComprovante();
         this.situacaoPagamento = SituacaoPagamento.PAGO;
         this.situacaoPedido = SituacaoPedido.PROCESSANDO;
@@ -178,6 +214,34 @@ public class Pedido {
         if (situacaoPedido != SituacaoPedido.PENDENTE || situacaoPagamento != SituacaoPagamento.ABERTO) {
             throw new IllegalStateException("Somente pedidos pendentes e não pagos aceitam itens.");
         }
+    }
+
+    public String getTipoPagamento() {
+        return tipoPagamento;
+    }
+
+    public void limparItensParaEdicao() {
+        validarEdicao();
+        for (ItemPedido item : listaDeItens) {
+            item.getProduto().reporEstoque(item.getQuantidade());
+        }
+        listaDeItens.clear();
+    }
+
+    public void atualizarCabecalho(Cliente cliente, String data) {
+        validarEdicao();
+        if (cliente == null) {
+            throw new IllegalArgumentException("Cliente é obrigatório.");
+        }
+        if (data == null || data.isBlank()) {
+            throw new IllegalArgumentException("Data do pedido é obrigatória.");
+        }
+        try {
+            this.data = LocalDate.parse(data.trim()).toString();
+        } catch (DateTimeParseException erro) {
+            throw new IllegalArgumentException("Data do pedido inválida. Use o formato AAAA-MM-DD.", erro);
+        }
+        this.cliente = cliente;
     }
 
     @Override

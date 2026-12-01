@@ -1,0 +1,14 @@
+package com.payloadexpress_ecommerce.api.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+public record ClienteRequest(
+        @NotBlank String nome,
+        @NotBlank @Pattern(regexp = "(?:\\d{11}|\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2})", message = "CPF deve ter 11 dígitos.")
+        String documento,
+        @NotBlank @Email String email,
+        @NotBlank @Pattern(regexp = "(?:\\D*\\d){10,11}\\D*", message = "Telefone deve conter DDD e 10 ou 11 dígitos.")
+        String telefone,
+        @NotBlank String endereco) {}

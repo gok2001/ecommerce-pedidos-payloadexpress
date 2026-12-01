@@ -1,11 +1,23 @@
 
 package com.payloadexpress_ecommerce.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+
 //Classe abstrata que constroi identificação do cliente
+@MappedSuperclass
 public abstract class Pessoa {
 
+    @Column(nullable = false, length = 120)
     private String nome;
-    private final String documento;
+    @Id
+    @Column(nullable = false, length = 11)
+    private String documento;
+
+    protected Pessoa() {
+        this.documento = null;
+    }
 
     public Pessoa(String nome, String documento) {
         setNome(nome);

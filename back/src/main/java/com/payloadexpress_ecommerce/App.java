@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import com.payloadexpress_ecommerce.excecao.ClienteNaoEncontradoException;
 import com.payloadexpress_ecommerce.excecao.EstoqueInsuficienteException;
 import com.payloadexpress_ecommerce.excecao.PagamentoRecusadoException;
@@ -13,8 +15,13 @@ import com.payloadexpress_ecommerce.excecao.PedidoInvalidoException;
 import com.payloadexpress_ecommerce.modelo.*;
 import com.payloadexpress_ecommerce.util.PedidoUtils;
 
+@SpringBootApplication
 public class App {
     public static void main(String[] args) {
+        SpringApplication.run(App.class, args);
+    }
+
+    static void executarExemploLegado() {
         Map<String, Cliente> clientes = new HashMap<>();
         Map<String, Produto> produtos = new HashMap<>();
 
