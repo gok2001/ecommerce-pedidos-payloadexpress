@@ -487,3 +487,56 @@ body { color: #f5f7fa; background: #080a0d; }
 @media(max-width:900px) {
  .px-sidebar { background:linear-gradient(180deg,rgba(5,7,10,.82),rgba(5,7,10,.76)),url('/images/px-honeycomb-tech-bg.png') left bottom/auto 100% no-repeat; }
 }
+
+/* =========================================================
+   PAYLOAD EXPRESS — CENTRALIZAÇÃO DA ÁREA ADMINISTRATIVA
+   ========================================================= */
+
+.admin-content {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+
+  margin-left: var(--px-sidebar-width);
+  margin-right: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 34px clamp(20px, 3vw, 48px);
+  transition: margin-left .25s ease;
+}
+
+/* Centraliza cada seção sem aumentar sua largura visual */
+.admin-content > * {
+  width: 100%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Sidebar recolhida */
+.px-sidebar.is-collapsed ~ .admin-content {
+  margin-left: var(--px-sidebar-mini);
+}
+
+/* Telas menores */
+@media (max-width: 900px) {
+  .admin-content {
+    padding: 28px 20px;
+  }
+
+  .admin-content > * {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-content,
+  .px-sidebar.is-collapsed ~ .admin-content {
+    margin-left: 0;
+    padding: 76px 15px 25px;
+  }
+}
