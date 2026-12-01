@@ -7,7 +7,7 @@
       "descricao": "Notebook para produtividade, estudos e trabalho com excelente desempenho.",
       "categoria": "Informática",
       "preco": 4299.9,
-      "quantidadeEmEstoque": 7,
+      "quantidadeEmEstoque": 6,
       "imagem": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=900",
       "ativo": true
     },
@@ -62,7 +62,7 @@
       "descricao": "Webcam Full HD para reuniões, aulas e transmissões.",
       "categoria": "Periféricos",
       "preco": 219.9,
-      "quantidadeEmEstoque": 17,
+      "quantidadeEmEstoque": 16,
       "imagem": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSVV11sVwbXfLJ_Y52-nLo-mLo4Pqu3sVVpxt1_MFeJ2sMq_x-3uW5k1EGhXQLlynOrrm0JYcfY4CQLFCfq9y3DlIbCnNtP3bNf2MQ7jPLVWCA7JrKsOl0X",
       "ativo": true
     }
@@ -72,8 +72,8 @@
       "id": "cli-001",
       "nome": "Cliente Demonstração",
       "email": "cliente@payloadexpress.com",
-      "cpf": "12345678901",
-      "telefone": "16999990000",
+      "cpf": "1234567894100",
+      "telefone": "16992929292",
       "ativo": true,
       "criadoEm": "2026-11-27T12:00:00.000Z"
     },
@@ -85,6 +85,17 @@
       "telefone": "16988887777",
       "ativo": true,
       "criadoEm": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "nome": "abu",
+      "email": "abu@gmail.com",
+      "cpf": "12345678901",
+      "telefone": "15999999999",
+      "senha": "abu123456",
+      "confirmarSenha": "abu123456",
+      "ativo": true,
+      "criadoEm": "2026-12-01T22:58:11.733Z",
+      "id": "gKK4JucB-9A"
     }
   ],
   "pedidos": [
@@ -156,6 +167,31 @@
       "endereco": "5555",
       "dataCriacao": "2026-12-01T01:29:55.098Z",
       "id": "aQ4LgK8LRC0"
+    },
+    {
+      "clienteEmail": "abu@gmail.com",
+      "clienteNome": "abu",
+      "itens": [
+        {
+          "produtoId": "prod-001",
+          "nome": "Notebook Ultra 15",
+          "quantidade": 1,
+          "precoUnitario": 4299.9
+        },
+        {
+          "produtoId": "prod-006",
+          "nome": "Webcam Full HD",
+          "quantidade": 1,
+          "precoUnitario": 219.9
+        }
+      ],
+      "subtotal": 4519.799999999999,
+      "total": 4519.799999999999,
+      "formaPagamento": "BOLETO",
+      "status": "ENTREGUE",
+      "endereco": "aaaaaa, aaaaaaa, aaaaaaaa, 123456789",
+      "dataCriacao": "2026-12-01T22:58:52.905Z",
+      "id": "DcplgeHmGk0"
     }
   ],
   "pagamentos": [
@@ -182,6 +218,14 @@
       "status": "PENDENTE",
       "data": "2026-12-01T01:29:55.122Z",
       "id": "8dZfEYngFZs"
+    },
+    {
+      "pedidoId": "DcplgeHmGk0",
+      "metodo": "BOLETO",
+      "valor": 4519.799999999999,
+      "status": "PENDENTE",
+      "data": "2026-12-01T22:58:52.928Z",
+      "id": "iVjjr-UlL4I"
     }
   ],
   "categorias": [

@@ -66,3 +66,18 @@ A coleção exportada do Postman está em postman/ecommerce-pedidos-payloadexpre
 - postman/: coleção de requisições REST exportada
 - docs/: decisões de migração, persistência, cobertura e contrato REST
 >>>>>>> 3c84142026b8b0d2f8b6ad958de99c4297fbf143
+
+
+## Atualização funcional do Front-End
+
+Esta atualização acrescenta validações ao cadastro, alternância de visibilidade de senha,
+tela inicial de recuperação de acesso (dependente de endpoint/e-mail no Back-End),
+edição básica dos dados da conta, detalhes expansíveis dos pedidos e verificações de
+quantidade no carrinho. O modo Spring utiliza `/api/auth/login` e `/api/auth/register`.
+
+**Limites conhecidos:** no modo JSON Server a autenticação continua demonstrativa e não
+é segura para produção. A recuperação de senha apenas apresenta o fluxo preparado; o
+envio de e-mail e a redefinição dependem do Back-End. O checkout JSON Server continua
+sendo uma simulação sem transação atômica; o Back-End deve validar preço/estoque e
+concluir pedido, pagamento e baixa de estoque em uma única transação. Frete permanece
+"A combinar" até definição da regra/serviço.

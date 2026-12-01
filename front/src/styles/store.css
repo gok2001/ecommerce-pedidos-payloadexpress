@@ -540,3 +540,12 @@ body { color: #f5f7fa; background: #080a0d; }
     padding: 76px 15px 25px;
   }
 }
+
+
+/* Complementos funcionais dos formulários e histórico — sem alterar a identidade visual */
+.inline-check { display:flex !important; flex-direction:row !important; align-items:center; gap:9px; color:#c7ced6; font-size:13px; }
+.inline-check input { width:auto !important; accent-color:#d6a928; }
+.order-details { flex-basis:100%; width:100%; padding:14px 16px; margin-top:12px; border:1px solid rgba(214,169,40,.22); border-radius:12px; background:rgba(0,0,0,.18); }
+.order-details p { margin:5px 0; color:#c7ced6; }
+.account-card label { display:block; width:100%; margin:10px 0; text-align:left; }
+.account-card input { width:100%; }
