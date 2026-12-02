@@ -18,9 +18,9 @@ export default function Sidebar({ collapsed, onToggle }) {
       <div className="sidebar-brand"><Logo compact={collapsed}/></div>
       <nav className="sidebar-nav" aria-label="Navegação principal">
         <span className="nav-section-label">{!collapsed && 'MENU PRINCIPAL'}</span>
-        {links.map(({to,label,icon:Icon,end}) => (
+        {links.map(({to,label,icon:_Icon,end}) => (
           <NavLink key={to} to={to} end={end} title={collapsed ? label : undefined} className={({isActive}) => `nav-link ${isActive ? 'active' : ''}`}>
-            <Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!collapsed && label !== 'Dashboard' && <ChevronRight className="nav-chevron" size={14}/>}
+            <_Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!collapsed && label !== 'Dashboard' && <ChevronRight className="nav-chevron" size={14}/>}
           </NavLink>
         ))}
         {!collapsed && <span className="nav-section-label nav-section-secondary">SISTEMA</span>}

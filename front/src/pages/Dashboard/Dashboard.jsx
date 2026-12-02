@@ -52,7 +52,7 @@ export default function Dashboard({ searchTerm = '' }) {
         </article>
         <article className="glass-panel payment-panel">
           <PanelHeading title="Métodos de pagamento"/>
-          <div className="payment-methods">{[['Cartão de crédito',42,CreditCard],['Pix',28,Wallet],['Boleto',18,FileText],['Transferência',8,ArrowRight],['Outros',4,Package]].map(([name,percent,Icon])=><div className="payment-row" key={name}><Icon size={17}/><span>{name}</span><div className="payment-track"><i style={{width:`${percent}%`}}/></div><b>{percent}%</b></div>)}</div>
+          <div className="payment-methods">{[['Cartão de crédito',42,CreditCard],['Pix',28,Wallet],['Boleto',18,FileText],['Transferência',8,ArrowRight],['Outros',4,Package]].map(([name,percent,_Icon])=><div className="payment-row" key={name}><_Icon size={17}/><span>{name}</span><div className="payment-track"><i style={{width:`${percent}%`}}/></div><b>{percent}%</b></div>)}</div>
         </article>
       </section>
       <section className="bottom-grid">

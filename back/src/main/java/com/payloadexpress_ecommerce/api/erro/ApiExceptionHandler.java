@@ -14,11 +14,17 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.payloadexpress_ecommerce.api.dto.ErroResponse;
 import com.payloadexpress_ecommerce.excecao.ECommerceException;
+import com.payloadexpress_ecommerce.servico.CredenciaisInvalidasException;
 import com.payloadexpress_ecommerce.servico.RecursoDuplicadoException;
 import com.payloadexpress_ecommerce.servico.RecursoNaoEncontradoException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    ResponseEntity<ErroResponse> credenciaisInvalidas(CredenciaisInvalidasException e, HttpServletRequest r) {
+        return erro(HttpStatus.UNAUTHORIZED, e.getMessage(), r);
+    }
+
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     ResponseEntity<ErroResponse> naoEncontrado(RuntimeException e, HttpServletRequest r) {
         return erro(HttpStatus.NOT_FOUND, e.getMessage(), r);

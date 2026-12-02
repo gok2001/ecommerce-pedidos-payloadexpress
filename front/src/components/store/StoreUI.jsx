@@ -42,8 +42,8 @@ function SidebarFrame({ title, children, footer, compactDefault = false }) {
   )
 }
 
-function SidebarLink({ to, icon: Icon, children, end = false, badge, onClick, plain = false }) {
-  const content = <><Icon size={19} strokeWidth={1.8} /><span>{children}</span>{badge > 0 && <b className="px-nav-badge">{badge}</b>}</>
+function SidebarLink({ to, icon: _Icon, children, end = false, badge, onClick, plain = false }) {
+  const content = <><_Icon size={19} strokeWidth={1.8} /><span>{children}</span>{badge > 0 && <b className="px-nav-badge">{badge}</b>}</>
   return plain ? <Link to={to} onClick={onClick} className="px-sidebar-link" title={children}>{content}</Link> : (
     <NavLink to={to} end={end} onClick={onClick} className={({ isActive }) => `px-sidebar-link ${isActive ? 'active' : ''}`} title={children}>{content}</NavLink>
   )

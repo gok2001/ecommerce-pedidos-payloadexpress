@@ -25,7 +25,7 @@ public class ProdutoService {
     @Transactional
     public ProdutoResponse criar(ProdutoRequest req) {
         if (produtos.existsById(req.codigo())) throw new RecursoDuplicadoException("Já existe produto com esse código.");
-        Produto produto = new Produto(req.codigo(), req.nome(), req.descricao(), req.preco(), req.quantidadeEmEstoque());
+        Produto produto = new Produto(req.codigo(), req.nome(), req.descricao(), req.preco(), req.quantidadeEmEstoque(), req.categoria(), req.imagemUrl());
         return resposta(produtos.save(produto));
     }
 
@@ -37,6 +37,8 @@ public class ProdutoService {
         produto.setDescricao(req.descricao());
         produto.setPreco(req.preco());
         produto.setQuantidadeEmEstoque(req.quantidadeEmEstoque());
+        produto.setCategoria(req.categoria());
+        produto.setImagemUrl(req.imagemUrl());
         return resposta(produtos.save(produto));
     }
 
@@ -50,6 +52,6 @@ public class ProdutoService {
 
     private static ProdutoResponse resposta(Produto p) {
         return new ProdutoResponse(p.getCodigo(), p.getNome(), p.getDescricao(), p.getPreco(),
-                p.getQuantidadeEmEstoque(), p.isAtivo());
+                p.getQuantidadeEmEstoque(), p.isAtivo(), p.getCategoria(), p.getImagemUrl());
     }
 }

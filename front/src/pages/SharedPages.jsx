@@ -34,8 +34,8 @@ const initialPayments = [
 const money = value => Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const tone = status => /aprovado|pago|entregue|ativo/i.test(status) ? 'success' : /pendente|processamento/i.test(status) ? 'warning' : /cancelado|recusado/i.test(status) ? 'danger' : 'info'
 
-function PageShell({title,description,icon:Icon,children,action}) {
- return <div className="resource-page"><div className="page-heading"><div><div className="resource-title-line"><span className="resource-title-icon"><Icon size={22}/></span><h1>{title}</h1></div><p>{description}</p></div><div className="heading-actions">{action}</div></div>{children}</div>
+function PageShell({title,description,icon:_Icon,children,action}) {
+ return <div className="resource-page"><div className="page-heading"><div><div className="resource-title-line"><span className="resource-title-icon"><_Icon size={22}/></span><h1>{title}</h1></div><p>{description}</p></div><div className="heading-actions">{action}</div></div>{children}</div>
 }
 function TablePanel({title,children,tools}) { return <section className="glass-panel resource-table-panel"><div className="resource-table-heading"><h2>{title}</h2>{tools}</div>{children}</section> }
 function SearchInput({value,onChange,placeholder='Buscar registros...'}) { return <label className="search-filter"><Search size={16}/><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label> }

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.payloadexpress_ecommerce.api.dto.ClienteRequest;
@@ -22,6 +23,13 @@ public class ClienteController {
     @GetMapping
     public Page<ClienteResponse> listar(@PageableDefault(size = 20, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
         return service.listar(pageable);
+    }
+    @GetMapping("/me") public ClienteResponse meuCadastro(Authentication authentication) {
+        return service.buscarPorEmail(authentication.getName());
+    }
+    @PutMapping("/me") public ClienteResponse atualizarMeuCadastro(Authentication authentication,
+            @Valid @RequestBody ClienteRequest request) {
+        return service.atualizarPorEmail(authentication.getName(), request);
     }
     @GetMapping("/{documento}") public ClienteResponse buscar(@PathVariable String documento) { return service.buscar(documento); }
     @PostMapping

@@ -26,11 +26,20 @@ public class Produto {
     private int quantidadeEmEstoque;
     @Column(nullable = false)
     private boolean ativo;
+    @Column(length = 80)
+    private String categoria;
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
 
     protected Produto() {
         this.codigo = null;
     }
     public Produto(String codigo, String nome, String descricao, BigDecimal preco, int quantidadeEmEstoque) {
+        this(codigo, nome, descricao, preco, quantidadeEmEstoque, "Outros", null);
+    }
+
+    public Produto(String codigo, String nome, String descricao, BigDecimal preco, int quantidadeEmEstoque,
+            String categoria, String imagemUrl) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("Código do produto é obrigatório.");
         }
@@ -40,6 +49,8 @@ public class Produto {
         setDescricao(descricao);
         setPreco(preco);
         setQuantidadeEmEstoque(quantidadeEmEstoque);
+        setCategoria(categoria);
+        setImagemUrl(imagemUrl);
 
         this.ativo = true;
     }
@@ -120,6 +131,18 @@ public class Produto {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public String getCategoria() { return categoria; }
+
+    public void setCategoria(String categoria) {
+        this.categoria = categoria == null || categoria.isBlank() ? "Outros" : categoria.trim();
+    }
+
+    public String getImagemUrl() { return imagemUrl; }
+
+    public void setImagemUrl(String imagemUrl) {
+        this.imagemUrl = imagemUrl == null || imagemUrl.isBlank() ? null : imagemUrl.trim();
     }
 
     public void ativar() {

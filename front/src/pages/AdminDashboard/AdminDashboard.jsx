@@ -11,10 +11,10 @@ import './AdminDashboard.css'
 const money = value => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const COLORS = ['#f5c518', '#28c987', '#f59e0b', '#ef5350', '#77818b']
 
-function Stat({ icon: Icon, label, value }) {
+function Stat({ icon: _Icon, label, value }) {
   return (
     <article className="admin-stat">
-      <Icon size={21} />
+      <_Icon size={21} />
       <span>{label}</span>
       <strong>{value}</strong>
     </article>
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
           }
         </article>
       </section>
-      <p className="admin-dashboard-note">Os gráficos são calculados com os registros disponíveis no JSON Server.</p>
+      <p className="admin-dashboard-note">Os gráficos são calculados com os registros retornados pela API configurada.</p>
     </div>
   )
 }

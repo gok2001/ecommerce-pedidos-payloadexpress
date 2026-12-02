@@ -51,6 +51,8 @@ public class Pedido {
     private String tipoPagamento;
     @Column(length = 240)
     private String comprovante;
+    @Column(name = "endereco_entrega", nullable = false, length = 500)
+    private String enderecoEntrega;
 
     protected Pedido() {
         this.numero = null;
@@ -85,6 +87,7 @@ public class Pedido {
 
         this.numero = numero.trim();
         this.cliente = cliente;
+        this.enderecoEntrega = cliente.getEndereco();
     }
 
     public String getNumero() {
@@ -113,6 +116,14 @@ public class Pedido {
 
     public String getComprovante() {
         return comprovante;
+    }
+
+    public String getEnderecoEntrega() { return enderecoEntrega; }
+
+    public void definirEnderecoEntrega(String endereco) {
+        if (endereco == null || endereco.isBlank()) throw new IllegalArgumentException("Endereço de entrega é obrigatório.");
+        if (endereco.length() > 500) throw new IllegalArgumentException("Endereço de entrega deve ter até 500 caracteres.");
+        this.enderecoEntrega = endereco.trim();
     }
 
     public List<ItemPedido> getListaDeItens() {
@@ -154,6 +165,16 @@ public class Pedido {
         return total;
     }
     
+    public void registrarPagamentoPendente(String tipo) throws PedidoInvalidoException {
+        if (tipo == null || tipo.isBlank()) {
+            throw new IllegalArgumentException("Tipo de pagamento é obrigatório.");
+        }
+        if (situacaoPedido != SituacaoPedido.PENDENTE || situacaoPagamento != SituacaoPagamento.ABERTO) {
+            throw new PedidoInvalidoException("somente pedidos pendentes e não pagos podem registrar pagamento pendente.");
+        }
+        this.tipoPagamento = tipo.trim().toUpperCase();
+    }
+
     public boolean pagar(ProcessadorPagamento processador) throws PedidoInvalidoException, PagamentoRecusadoException {
         if (processador == null) {
             throw new IllegalArgumentException("Forma de pagamento é obrigatória.");

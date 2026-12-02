@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -34,6 +35,7 @@ import com.payloadexpress_ecommerce.servico.ProdutoService;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(TestSecurityConfig.class)
 @ExtendWith(MockitoExtension.class)
 @Transactional
 class PedidoFluxoIT {
@@ -114,6 +116,22 @@ class PedidoFluxoIT {
     }
 
     @Test
+    void cadastroELoginGeramTokenJwt() throws Exception {
+        String json = "{\"nome\":\"Usuária de Teste\",\"documento\":\"98765432100\","
+                + "\"email\":\"login.teste@example.com\",\"telefone\":\"16977776666\","
+                + "\"endereco\":\"Rua do Teste, 100\",\"senha\":\"senhaSegura123\"}";
+        mvc.perform(post("/api/v1/auth/register").contentType("application/json").content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.usuario.role").value("CLIENTE"));
+        mvc.perform(post("/api/v1/auth/login").contentType("application/json")
+                .content("{\"email\":\"login.teste@example.com\",\"senha\":\"senhaSegura123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.usuario.email").value("login.teste@example.com"));
+    }
+
+    @Test
     void apiExponeCrudValidacaoEFluxoREST() throws Exception {
         String cpf = "12345678903";
         String produto = "TEC-HTTP-1";
@@ -141,9 +159,10 @@ class PedidoFluxoIT {
                 .andExpect(status().isOk());
 
         String pedidoJson = "{\"numero\":\"" + pedido + "\",\"documentoCliente\":\"" + cpf
-                + "\",\"data\":\"" + data + "\",\"itens\":[{\"codigoProduto\":\"" + produto + "\",\"quantidade\":2}]}";
+                + "\",\"data\":\"" + data + "\",\"enderecoEntrega\":\"Rua C, 55\",\"itens\":[{\"codigoProduto\":\"" + produto + "\",\"quantidade\":2}]}";
         mvc.perform(post("/api/v1/pedidos").contentType("application/json").content(pedidoJson))
-                .andExpect(status().isCreated()).andExpect(header().exists("Location"));
+                .andExpect(status().isCreated()).andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.enderecoEntrega").value("Rua C, 55"));
         mvc.perform(get("/api/v1/pedidos?page=0&size=10")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/pedidos/" + pedido)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.itens[0].quantidade").value(2));
@@ -152,6 +171,8 @@ class PedidoFluxoIT {
         mvc.perform(post("/api/v1/pedidos/" + pedido + "/pagamento").contentType("application/json")
                 .content("{\"tipo\":\"PIX\",\"aprovado\":true}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pagamento").value("PAGO"));
+        mvc.perform(get("/api/v1/pagamentos?page=0&size=10"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].pedidoNumero").value(pedido));
         mvc.perform(delete("/api/v1/pedidos/" + pedido)).andExpect(status().isConflict());
 
         mvc.perform(post("/api/v1/produtos").contentType("application/json")

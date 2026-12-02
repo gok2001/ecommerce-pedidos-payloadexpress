@@ -1,83 +1,116 @@
 # Payload Express
 
-<<<<<<< HEAD
-Projeto acadêmico de gestão de pedidos para e-commerce.
-
-- `front/`: React + Vite — loja virtual e painel administrativo.
-- `mock-api/`: JSON Server — API simulada e persistência local para desenvolvimento.
-- `back/`: código Java existente; integração Spring Boot ainda pendente.
-
-Consulte `front/README.md` para requisitos, execução, contas de demonstração, rotas e integração futura.
-=======
-Atividade da Unidade Curricular Desenvolvimento Back-end (SENAI), implementada pela equipe Payload Express.
-
-## Tecnologias
-
-- Java 17 e Maven
-- Spring Boot 3.5
-- Spring Data JPA / Hibernate
-- H2 para desenvolvimento local e testes; MySQL para perfil de produção
-- JUnit 5, Mockito e JaCoCo
-- GitHub Actions
-
-## Executar
-
-A aplicação usa H2 em memória por padrão, então pode ser iniciada sem instalar ou configurar um banco:
-
-    cd back
-    mvn spring-boot:run
-
-Execute testes unitários, de integração e gere o relatório de cobertura:
-
-    mvn clean verify
-
-O HTML de cobertura estará em back/target/site/jacoco/index.html. O workflow do GitHub também publica o diretório como artefato da execução.
-
-Para produção, configure as variáveis DB_URL, DB_USERNAME e DB_PASSWORD e inicie com o perfil prod. Esse perfil valida o schema existente e não armazena credenciais no repositório.
-
-## API REST
-
-A API usa prefixo /api/v1 e DTOs para entrada e saída.
-
-| Recurso | Endpoints |
-|---|---|
-| Produtos | GET/POST /api/v1/produtos e GET/PUT/DELETE /api/v1/produtos/{codigo} |
-| Clientes | GET/POST /api/v1/clientes e GET/PUT/DELETE /api/v1/clientes/{documento} |
-| Pedidos | GET/POST /api/v1/pedidos e GET/PUT/DELETE /api/v1/pedidos/{numero} |
-| Pagamento simulado | POST /api/v1/pedidos/{numero}/pagamento |
-
-Listas aceitam page, size e sort. POST retorna 201 com Location; DELETE retorna 204; erros usam um corpo padronizado e status 400, 404, 409 ou 5xx conforme a situação.
-
-A coleção exportada do Postman está em postman/ecommerce-pedidos-payloadexpress.postman_collection.json. As decisões de persistência e os critérios de avaliação das Aulas 11 a 15 estão registrados em docs/06-relatorio-aulas-11-15.md.
-
-## Decisões do domínio
-
-- Exclusão de Cliente e Produto é lógica, preservando pedidos e histórico.
-- Itens são composição do pedido; cascade e orphanRemoval removem os itens junto com o pedido.
-- Pedido pago não pode ser excluído. O cancelamento devolve o estoque apenas em pedido ainda pendente e não pago.
-- Regras de domínio ficam nas entidades; coordenação e transações ficam nos serviços; HTTP fica nos controladores.
+Projeto acadêmico de e-commerce com loja virtual, painel administrativo e API REST.
 
 ## Estrutura
 
-- back/src/main/java: domínio, repositórios, serviços, DTOs, controladores e tratamento de erros
-- back/src/test/java: testes unitários e testes de integração terminados em IT
-- back/src/main/resources: configuração dos perfis local, teste e produção
-- .github/workflows/ci.yml: build, testes e publicação do relatório JaCoCo
-- postman/: coleção de requisições REST exportada
-- docs/: decisões de migração, persistência, cobertura e contrato REST
->>>>>>> 3c84142026b8b0d2f8b6ad958de99c4297fbf143
+- `front/`: React 18 + Vite, loja do cliente e painel administrativo.
+- `back/`: Java 17 + Spring Boot 3.5, Spring Web, Spring Data JPA, validação e Spring Security.
+- `mock-api/`: JSON Server para desenvolvimento isolado do Front-End.
+- `postman/`: coleção de chamadas REST do Back-End.
+- `docs/`: especificações e documentação técnica.
 
+## Executar com o Back-End Spring Boot (integração principal)
 
-## Atualização funcional do Front-End
+### 1. Iniciar o Back-End
 
-Esta atualização acrescenta validações ao cadastro, alternância de visibilidade de senha,
-tela inicial de recuperação de acesso (dependente de endpoint/e-mail no Back-End),
-edição básica dos dados da conta, detalhes expansíveis dos pedidos e verificações de
-quantidade no carrinho. O modo Spring utiliza `/api/auth/login` e `/api/auth/register`.
+É necessário ter JDK 17 ou superior e Maven instalado.
 
-**Limites conhecidos:** no modo JSON Server a autenticação continua demonstrativa e não
-é segura para produção. A recuperação de senha apenas apresenta o fluxo preparado; o
-envio de e-mail e a redefinição dependem do Back-End. O checkout JSON Server continua
-sendo uma simulação sem transação atômica; o Back-End deve validar preço/estoque e
-concluir pedido, pagamento e baixa de estoque em uma única transação. Frete permanece
-"A combinar" até definição da regra/serviço.
+```bash
+cd back
+mvn spring-boot:run
+```
+
+O perfil `dev` utiliza H2 em memória, cria o schema e carrega produtos e um cliente demonstrativo. Na inicialização, também são criadas as contas de demonstração com senhas criptografadas.
+
+A API fica em `http://localhost:8080/api/v1`.
+
+### 2. Configurar o Front-End
+
+Na pasta `front`, copie `.env.spring.example` para `.env` (no Windows CMD: `copy .env.spring.example .env`). Depois execute:
+
+```bash
+npm install
+npm run dev
+```
+
+A aplicação fica em `http://localhost:5173` e consumirá a API Spring. Não mantenha o JSON Server como fonte de dados neste modo.
+
+### 3. Contas demonstrativas do perfil dev
+
+- Administrador: `admin@payloadexpress.com` / `admin123`
+- Cliente: `cliente@payloadexpress.com` / `123456`
+
+Essas credenciais são apenas para o ambiente didático local. Altere-as por variáveis de ambiente antes de qualquer uso fora da máquina de desenvolvimento:
+
+- `PAYLOAD_ADMIN_EMAIL`
+- `PAYLOAD_ADMIN_PASSWORD`
+- `PAYLOAD_DEMO_CLIENT_PASSWORD`
+
+### 4. Funcionalidades incluídas
+
+- Cadastro de cliente com senha armazenada por BCrypt.
+- Login com emissão de JWT e validação do token nas chamadas protegidas.
+- Autorização por perfil `ADMIN` e `CLIENTE` nas rotas REST.
+- Sessão mantida no navegador e validada novamente com `/auth/me` ao abrir a aplicação.
+- Consulta e atualização do próprio cadastro pelo cliente, sem acesso à lista completa de clientes.
+- Consulta do histórico de pedidos do próprio cliente.
+- Endereço de entrega salvo individualmente em cada pedido, preservando o endereço utilizado em compras anteriores.
+- Registro persistente de cada tentativa de pagamento, com método, valor, situação, data e comprovante quando aprovado.
+- Pagamento inteiramente simulado: PIX e cartão podem ser aprovados pelo simulador; boleto permanece pendente. Não há conexão com bancos, adquirentes ou serviços financeiros.
+
+O acesso de administração exige perfil `ADMIN`. A consulta de produtos permanece pública para permitir a navegação no catálogo sem login.
+
+## Banco MySQL
+
+O desenvolvimento usa H2. Para usar um MySQL existente, configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` (chave codificada em Base64 com pelo menos 256 bits). Inicie com o perfil `prod`:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=prod
+```
+
+Antes de iniciar a versão atualizada com uma base MySQL já existente, faça backup e execute uma única vez as migrações necessárias, na ordem:
+
+1. `back/mysql-migration-v2-product-metadata.sql` — colunas de categoria e imagem dos produtos, caso ainda não tenham sido aplicadas.
+2. `back/mysql-migration-v3-auth-order-address-payments.sql` — endereço por pedido e tabelas de usuário e pagamento.
+
+Configure `CORS_ALLOWED_ORIGINS` com a origem do Front-End. A migração v3 foi feita para a estrutura MySQL anterior deste projeto e deve ser aplicada uma única vez.
+
+## Contratos principais
+
+- `POST /api/v1/auth/register` — cria cliente e credencial; retorna JWT.
+- `POST /api/v1/auth/login` — autentica e retorna JWT.
+- `GET /api/v1/auth/me` — valida o token e retorna o perfil.
+- `GET/PUT /api/v1/clientes/me` — consulta e atualiza o cadastro do próprio cliente.
+- `GET /api/v1/pedidos/meus` — lista apenas os pedidos do cliente autenticado.
+- `POST /api/v1/pedidos` — cria pedido, incluindo `enderecoEntrega` e itens por código/quantidade.
+- `POST /api/v1/pedidos/{numero}/pagamento` — executa a simulação e registra a tentativa.
+- `GET /api/v1/pagamentos` — histórico independente de tentativas (admin).
+
+As rotas administrativas de produtos, clientes, pedidos e pagamentos exigem JWT com perfil `ADMIN`. O cliente autenticado só acessa o próprio cadastro e seus próprios pedidos.
+
+## Limites didáticos
+
+- Não há recuperação automática de senha por e-mail. A tela de recuperação permanece informativa até que seja configurado um serviço de e-mail e o fluxo de redefinição.
+- O pagamento é uma simulação de regras de negócio e persistência. Não inserir dados bancários ou dados reais de cartão.
+- Não existe integração financeira externa nem confirmação bancária real.
+- Categorias continuam como texto associado ao produto; não há CRUD independente de categorias.
+- O fluxo de cancelamento/estorno segue as regras atuais do domínio; não existe estorno de pagamento já aprovado.
+
+## Modo JSON Server (alternativo)
+
+Copie `.env.example` para `.env` e mantenha `VITE_API_MODE=json-server`. Nesse modo, autenticação e dados são demonstrativos e não oferecem segurança de produção.
+
+```bash
+cd mock-api
+npm install
+npm start
+```
+
+Em outro terminal:
+
+```bash
+cd front
+npm install
+npm run dev
+```
